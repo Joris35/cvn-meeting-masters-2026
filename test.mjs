@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {ageCategory,parseEvent,normalizeRows,individual,relayRank,identity,eventOf} from './core.mjs';
+assert.equal(ageCategory(2006),'C0');assert.equal(ageCategory(2001),'C1');assert.equal(ageCategory(1996),'C2');assert.equal(ageCategory(2007),null);
+const r=(distance,stroke,points,status='OK')=>({id:'a',category:'C1',sex:'F',name:'Test',club:'Club',year:2000,distance,stroke,points,status});
+const sample=[r(50,'nl',800),r(100,'nl',950),r(100,'dos',700),r(200,'nl',1000),r(50,'pap',1200,'DSQ')];
+let a=individual(sample,'C1','F').rankable[0];assert.equal(a.total,2750);assert.equal(a.best.length,3);assert.equal(individual(sample.slice(0,2),'C1','F').rankable.length,0);
+const html='<tr><td class="epreuve">50 Brasse Mixtes - Séries &nbsp; C1 : 25 - 29 ans</td></tr><tr><td class="place">1.</td><td><a href="?iuf=">NOM Prenom</a></td><td>2000</td><td>FRA</td><td>CLUB</td><td class="temps_sans_tps_passage">00:35.00</td><td></td><td></td><td class="points">880 pts</td></tr>';
+let p=parseEvent(html,95471)[0];assert.equal(p.points,880);assert.equal(p.sex,'X');assert.equal(p.id,identity('NOM Prenom',2000,'CLUB'));assert.equal(normalizeRows([p],{[p.id]:'F'})[0].sex,'F');
+const relayHtml=html.replace('50 Brasse Mixtes - Séries &nbsp; C1 : 25 - 29 ans','4x50 4 Nages Mixtes - Séries &nbsp; R1 : 100 - 119 ans').replace('00:35.00','02:35.00');
+let rel=parseEvent(relayHtml,95471)[0];assert.equal(rel.relay,true);assert.equal(rel.category,'R1');assert.equal(relayRank([rel],'R1','X','4n')[0].rank,1);
+console.log('Tests Masters réussis : catégories, cumul, exclusion DSQ, résultats mixtes, relais.');
